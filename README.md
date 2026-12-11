@@ -4,18 +4,83 @@ USB joystick firmware for an ESP32-S3-DevKitC-1 N16R8 (16 MB flash, 8 MB octal P
 
 ## Build and upload
 
-Install [PlatformIO](https://platformio.org/). From this folder:
+These steps use the [PlatformIO Core](https://docs.piolabs.com/get-started/install/installer-script) command line. The environment name is `esp32-s3-n16r8`. In CLion, select that same environment. The upload behavior below is the same either way.
+
+### Install PlatformIO Core
+
+Install [Python 3.9 or later](https://www.python.org/downloads/). On Windows, enable **Add python.exe to PATH** in the installer.
+
+Download [get-platformio.py](https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py). From the folder that contains the script:
 
 ```
+python get-platformio.py
+```
+
+The installer does not put `pio` on `PATH`.
+
+On Windows, add this folder to the user **Path** variable, then open a new terminal:
+
+```
+%USERPROFILE%\.platformio\penv\Scripts
+```
+
+On macOS and Linux, `~/.local/bin` must already be on `PATH`:
+
+```
+mkdir -p ~/.local/bin
+ln -s ~/.platformio/penv/bin/pio ~/.local/bin/pio
+ln -s ~/.platformio/penv/bin/platformio ~/.local/bin/platformio
+```
+
+Open a new terminal and check the install:
+
+```
+pio --version
+```
+
+On Linux, install the [PlatformIO udev rules](https://docs.piolabs.com/get-started/install/udev-rules) so a normal user can open the serial port.
+
+### Build
+
+```
+git clone https://github.com/avimalka/A4-Arm-Panel.git
+cd A4-Arm-Panel
 pio run -e esp32-s3-n16r8
+```
+
+The first build downloads the ESP32 toolchain and can take several minutes. Later builds reuse it.
+
+### Upload
+
+The DevKitC-1 has two USB sockets.
+
+- **UART.** The USB-serial bridge on GPIO 43 and 44. Use this socket for the first install, and whenever the board is running other firmware.
+- **USB.** Native USB on GPIO 19 and 20. After this firmware is running, Windows lists it as **TinyUSB HID** and as a serial port at 115200. Close the serial monitor before uploading. The upload opens that port at 1200 baud, the board reboots into the bootloader, and a new COM port appears.
+
+List the ports, then build and upload. PlatformIO picks a port on its own.
+
+```
+pio device list
 pio run -e esp32-s3-n16r8 -t upload
 ```
 
-In CLion, use the PlatformIO environment `esp32-s3-n16r8`.
+To choose the port, pass `--upload-port`. On Windows that looks like `COM5`. On macOS and Linux it looks like `/dev/cu.usbmodem1101` or `/dev/ttyACM0`.
 
-Close the Serial Monitor before uploading. The upload opens the port at 1200 baud, the board reboots into the bootloader, and a new COM port appears. If the upload still cannot connect, hold **BOOT**, tap **RESET**, release **BOOT**, and upload again.
+```
+pio run -e esp32-s3-n16r8 -t upload --upload-port COM5
+```
 
-Serial monitor speed is 115200. Status lines are printed on both the UART port and the native USB port.
+If the upload still cannot connect, hold **BOOT**, tap **RESET**, release **BOOT**, and upload again.
+
+### Serial monitor
+
+Status lines are printed on both the UART port and the native USB port. The speed is 115200.
+
+```
+pio device monitor -e esp32-s3-n16r8
+```
+
+Quit with Ctrl+C. Pass `--port` when more than one port is present.
 
 ## Wiring
 
