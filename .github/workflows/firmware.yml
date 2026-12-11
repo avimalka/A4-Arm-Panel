@@ -1,0 +1,61 @@
+name: Build firmware
+
+# Started by hand from the Actions tab. A run builds the ESP32-S3 firmware
+# and publishes the flash image as a GitHub release.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag. Leave empty to use firmware- plus the short commit.
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio
+
+      - name: Build
+        run: pio run -e esp32-s3-n16r8
+
+      - name: Package flash image
+        run: python .github/scripts/package_firmware.py
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_INPUT: ${{ inputs.tag }}
+        run: |
+          set -eu
+          tag="$TAG_INPUT"
+          if [ -z "$tag" ]; then
+            tag="firmware-${GITHUB_SHA::7}"
+          fi
+          case "$tag" in
+            *[!A-Za-z0-9._-]*)
+              echo "Tag may contain only letters, numbers, dots, underscores, and hyphens: $tag" >&2
+              exit 1
+              ;;
+          esac
+          gh release create "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "A4 Arm Panel $tag" \
+            --target "$GITHUB_SHA" \
+            --notes-file dist/NOTES.md \
+            dist/A4_Arm_Panel-flash.bin \
+            dist/firmware.bin \
+            dist/bootloader.bin \
+            dist/partitions.bin \
+            dist/boot_app0.bin

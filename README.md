@@ -82,6 +82,12 @@ pio device monitor -e esp32-s3-n16r8
 
 Quit with Ctrl+C. Pass `--port` when more than one port is present.
 
+### Prebuilt firmware
+
+Start **Build firmware** from the Actions tab when you want a release. Each run builds `esp32-s3-n16r8` and publishes one [release](https://github.com/avimalka/A4-Arm-Panel/releases). Leave the tag empty to name it `firmware-` plus the short commit, or set a tag such as `v1.0.0`.
+
+The release file `A4_Arm_Panel-flash.bin` is the full flash image. Flash it through the UART USB socket with the esptool command in the release notes. If the upload cannot connect, hold **BOOT**, tap **RESET**, and release **BOOT**.
+
 ## Wiring
 
 Every switch input uses the internal pull-up. The common side of each switch goes to GND. Closed to GND is ON. Do not add an external pull-up.
