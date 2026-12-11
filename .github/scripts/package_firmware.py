@@ -50,7 +50,12 @@ def image_field(esptool, image, label):
 
 
 def main():
-    data = json.loads((BUILD_DIR / "idedata.json").read_text(encoding="utf-8"))
+    idedata = BUILD_DIR / "idedata.json"
+    if not idedata.is_file():
+        sys.exit(
+            "missing %s; run: pio run -e %s -t __idedata" % (idedata, ENV_NAME)
+        )
+    data = json.loads(idedata.read_text(encoding="utf-8"))
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     pieces = []

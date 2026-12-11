@@ -31,7 +31,11 @@ jobs:
         run: pio run -e esp32-s3-n16r8
 
       - name: Package flash image
-        run: python .github/scripts/package_firmware.py
+        run: |
+          set -eu
+          pio run -e esp32-s3-n16r8 -t __idedata > idedata-dump.txt
+          test -f .pio/build/esp32-s3-n16r8/idedata.json
+          python .github/scripts/package_firmware.py
 
       - name: Publish release
         env:
